@@ -1,128 +1,328 @@
 /* src/App.css */
 
+* {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
   padding: 0;
-  height: 100vh;
-  width: 100vw;
-  background-color: #121212;
+  min-height: 100vh;
+  background-color: #04110b;
+  font-family: "Outfit", -apple-system, BlinkMacSystemFont, sans-serif;
+  color: #f4f4f5;
+  overflow-x: hidden;
+}
+
+.casino-stage {
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 14px 20px 18px;
   background-image: url("./assets/full-background.png");
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
-  font-family: "Arial", sans-serif;
-  
+  background-attachment: fixed;
+  overflow: hidden;
 }
 
-.App {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 10px;
-  height: 100%;
-  box-sizing: border-box;
-  backdrop-filter: blur(4px);
-}
-
-.history-button {
+.stage-vignette {
   position: fixed;
-  top: 20px;
-  right: 20px;
-  width: 50px;
-  height: 50px;
-  background-color: rgba(0, 0, 0, 0.6);
-  border: 2px solid #ffd700;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 45%, rgba(6, 26, 17, 0.25) 0%, rgba(2, 10, 7, 0.82) 100%),
+    linear-gradient(180deg, rgba(2, 12, 8, 0.72) 0%, transparent 22%, transparent 78%, rgba(2, 10, 7, 0.88) 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Partículas douradas flutuando na selva */
+.ambient-embers {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  overflow: hidden;
+}
+
+.ember-dot {
+  position: absolute;
+  bottom: -16px;
   border-radius: 50%;
-  color: #ffd700;
-  font-size: 24px;
+  background: radial-gradient(circle, #fef08a 0%, #f59e0b 70%, transparent 100%);
+  box-shadow: 0 0 10px rgba(250, 204, 21, 0.85);
+  opacity: 0;
+  animation: emberFloat linear infinite;
+}
+
+@keyframes emberFloat {
+  0% {
+    transform: translateY(0) translateX(0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.75;
+  }
+  80% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translateY(-102vh) translateX(28px);
+    opacity: 0;
+  }
+}
+
+/* Topbar */
+.casino-topbar {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
   display: flex;
-  justify-content: center;
   align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.brand-crest {
+  display: flex;
+  flex-direction: column;
+}
+
+.brand-kicker {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  color: #6ee7b7;
+  text-transform: uppercase;
+}
+
+.brand-title {
+  margin: 0;
+  font-family: "Cinzel", serif;
+  font-size: clamp(1.25rem, 2.5vw, 1.85rem);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  background: linear-gradient(180deg, #fef9c3 0%, #facc15 52%, #b45309 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.75));
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.top-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 13px;
+  border-radius: 11px;
+  border: 1px solid rgba(250, 204, 21, 0.35);
+  background: rgba(5, 20, 14, 0.82);
+  color: #fef08a;
+  font-family: "Outfit", sans-serif;
+  font-size: 0.78rem;
+  font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s ease;
-  z-index: 100;
+  backdrop-filter: blur(6px);
+  transition: all 0.16s ease;
 }
 
-.history-button:hover {
-  background-color: rgba(255, 215, 0, 0.2);
-  transform: scale(1.1);
+.top-icon-btn svg {
+  font-size: 1.15rem;
 }
 
-.App-menu {
-  width: 100%;
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
+.top-icon-btn:hover {
+  border-color: #fde047;
+  background: rgba(250, 204, 21, 0.16);
+  transform: translateY(-1px);
 }
 
-.layout-grid {
-  display: grid;
-  grid-template-columns: 1fr 2fr 1fr;
-  height: calc(100vh - 100px);
-  width: 100%;
+.top-icon-btn--square {
+  padding: 0;
+  width: 38px;
+  justify-content: center;
 }
 
-.left-panel {
-  display: flex;
+.top-icon-btn--muted {
+  color: #a1a1aa;
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+.top-badge {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #facc15;
+  color: #1c1003;
+  font-size: 0.68rem;
+  font-weight: 800;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
 }
 
-.center-panel {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.right-panel {
+/* Main center stage */
+.casino-main {
+  position: relative;
+  z-index: 10;
+  flex: 1;
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-start;
-  padding-top: 20px;
+  justify-content: center;
+  gap: 10px;
+  padding: 8px 0;
 }
 
-.balance-info,
-.last-win-info {
-  color: #fff;
-  margin-top: 15px;
+/* Jackpot Strip */
+.jackpot-strip {
+  width: 100%;
+  max-width: 780px;
+  display: grid;
+  grid-template-columns: 1fr 1.35fr 1fr;
+  gap: 10px;
+  align-items: end;
 }
 
-.balance-text {
-  color: #fff;
+.jackpot-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 13px;
+  border: 1px solid rgba(250, 204, 21, 0.38);
+  background: linear-gradient(180deg, rgba(11, 36, 24, 0.92), rgba(4, 15, 10, 0.95));
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
 }
 
-.balance-value {
-  color: #ffd700;
-  font-weight: bold;
+.jackpot-pill--grand {
+  padding: 8px 16px;
+  border: 2px solid #facc15;
+  background: linear-gradient(180deg, rgba(120, 53, 15, 0.72), rgba(20, 12, 4, 0.94));
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.65),
+    0 0 24px rgba(250, 204, 21, 0.25);
 }
 
-.last-win-text {
-  color: #fff;
+.jp-tier {
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: #a7f3d0;
 }
 
-.last-win-value {
-  color: #4caf50;
-  font-weight: bold;
+.jackpot-pill--grand .jp-tier {
+  color: #fde047;
 }
 
-.error-message {
-  color: #f44336;
-  font-weight: bold;
-  font-size: 1.2rem;
+.jp-val {
+  font-family: "Cinzel", serif;
+  font-size: 1.05rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  color: #fefce8;
 }
 
-@media (max-width: 768px) {
-  .layout-grid {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto auto auto;
+.jackpot-pill--grand .jp-val {
+  font-size: 1.35rem;
+  color: #fef08a;
+  text-shadow: 0 0 14px rgba(250, 204, 21, 0.55);
+}
+
+/* Status / Win pill under reels */
+.win-status-bar {
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.win-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 5px 18px;
+  border-radius: 999px;
+  border: 1px solid #fde047;
+  background: linear-gradient(90deg, rgba(6, 78, 59, 0.92), rgba(146, 64, 14, 0.85));
+  box-shadow: 0 0 22px rgba(250, 204, 21, 0.4);
+  animation: winPillPop 0.28s cubic-bezier(0.2, 1.35, 0.4, 1);
+}
+
+@keyframes winPillPop {
+  from {
+    transform: scale(0.8);
+    opacity: 0;
   }
-  .left-panel,
-  .right-panel {
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.win-pill-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #d1fae5;
+}
+
+.win-pill-amount {
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: #fef08a;
+  font-variant-numeric: tabular-nums;
+}
+
+.idle-hint {
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  color: rgba(209, 250, 229, 0.65);
+  text-align: center;
+}
+
+.idle-hint strong {
+  color: #fde047;
+}
+
+/* Footer console wrapper */
+.casino-footer {
+  position: relative;
+  z-index: 15;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+@media (max-width: 720px) {
+  .casino-stage {
+    padding: 10px 10px 14px;
+  }
+  .top-icon-btn span:not(.top-badge) {
     display: none;
   }
-  .center-panel {
-    width: 100%;
-    height: 100%;
+  .jackpot-strip {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .jackpot-pill--minor,
+  .jackpot-pill--major {
+    display: none;
   }
 }

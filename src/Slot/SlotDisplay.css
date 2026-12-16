@@ -1,24 +1,307 @@
 /* src/Slot/SlotDisplay.css */
 
-.slotMachine {
+.slot-cabinet {
   position: relative;
   width: 100%;
-  height: 100%;
-  overflow: hidden;
-  border-radius: 12px;
- 
+  max-width: min(860px, calc(54vh * 5 / 3 + 36px));
+  padding: 12px;
+  border-radius: 26px;
+  background: linear-gradient(
+    145deg,
+    #fef08a 0%,
+    #eab308 18%,
+    #92400e 45%,
+    #b45309 62%,
+    #facc15 84%,
+    #fef9c3 100%
+  );
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.75),
+    0 0 0 2px rgba(254, 240, 138, 0.35),
+    0 0 50px rgba(234, 179, 8, 0.18),
+    inset 0 2px 4px rgba(255, 255, 255, 0.65),
+    inset 0 -3px 8px rgba(69, 26, 3, 0.85);
+  transition: box-shadow 0.35s ease;
 }
 
-.pixi-container {
+.slot-cabinet--win {
+  box-shadow:
+    0 24px 70px rgba(0, 0, 0, 0.82),
+    0 0 0 2px rgba(254, 240, 138, 0.85),
+    0 0 70px rgba(251, 191, 36, 0.55),
+    0 0 110px rgba(16, 185, 129, 0.28),
+    inset 0 2px 6px rgba(255, 255, 255, 0.85);
+}
+
+/* Gemas ornamentais nos 4 cantos do gabinete */
+.cabinet-gem {
   position: absolute;
-  top: 0;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  transform: rotate(45deg);
+  background: radial-gradient(circle at 35% 35%, #6ee7b7, #059669 65%, #064e3b);
+  border: 2px solid #fef08a;
+  box-shadow:
+    0 0 12px rgba(52, 211, 153, 0.8),
+    inset 0 1px 2px rgba(255, 255, 255, 0.8);
+  z-index: 6;
+}
+
+.cabinet-gem--tl { top: 8px; left: 8px; }
+.cabinet-gem--tr { top: 8px; right: 8px; }
+.cabinet-gem--bl { bottom: 8px; left: 8px; }
+.cabinet-gem--br { bottom: 8px; right: 8px; }
+
+.slot-bezel {
+  border-radius: 18px;
+  padding: 6px;
+  background: linear-gradient(180deg, #291808 0%, #140b03 50%, #291808 100%);
+  box-shadow:
+    inset 0 3px 10px rgba(0, 0, 0, 0.9),
+    0 1px 0 rgba(254, 240, 138, 0.45);
+}
+
+.slot-window {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 5 / 3;
+  max-height: 54vh;
+  border-radius: 13px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 50%, #0b2e1f 0%, #051810 68%, #020b07 100%);
+  box-shadow: inset 0 0 32px rgba(0, 0, 0, 0.85);
+}
+
+/* Sombra cilíndrica 3D dos rolos */
+.slot-drum-shadow {
+  position: absolute;
   left: 0;
+  right: 0;
+  height: 16%;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.slot-drum-shadow--top {
+  top: 0;
+  background: linear-gradient(180deg, rgba(1, 8, 5, 0.88) 0%, rgba(1, 8, 5, 0) 100%);
+}
+
+.slot-drum-shadow--bottom {
+  bottom: 0;
+  background: linear-gradient(0deg, rgba(1, 8, 5, 0.88) 0%, rgba(1, 8, 5, 0) 100%);
+}
+
+.reels-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
   width: 100%;
   height: 100%;
+  z-index: 2;
 }
 
-.pixi-container canvas {
-  width: 100% !important;
-  height: 100% !important;
-  display: block;
+.reel-column {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-right: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+.reel-column:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 4%;
+  bottom: 4%;
+  right: 0;
+  width: 2px;
+  background: linear-gradient(
+    180deg,
+    rgba(251, 191, 36, 0.08) 0%,
+    rgba(251, 191, 36, 0.55) 25%,
+    rgba(254, 240, 138, 0.75) 50%,
+    rgba(251, 191, 36, 0.55) 75%,
+    rgba(251, 191, 36, 0.08) 100%
+  );
+  z-index: 5;
+  pointer-events: none;
+}
+
+.reel-static {
+  display: grid;
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  height: 100%;
+  width: 100%;
+}
+
+.reel-column--landing .reel-static {
+  animation: reelLandBounce 0.25s cubic-bezier(0.22, 1.32, 0.45, 1) forwards;
+}
+
+@keyframes reelLandBounce {
+  0% {
+    transform: translateY(-18px);
+  }
+  58% {
+    transform: translateY(9px);
+  }
+  82% {
+    transform: translateY(-3px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+.reel-strip-spinning {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  animation: reelScroll linear infinite;
+  will-change: transform;
+}
+
+.reel-strip-spinning .reel-cell {
+  height: calc(100% / 3);
+  min-height: 0;
+  aspect-ratio: 1 / 1;
+}
+
+@keyframes reelScroll {
+  0% {
+    transform: translateY(-66%);
+  }
+  100% {
+    transform: translateY(0%);
+  }
+}
+
+.reel-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 8%;
+  transition: opacity 0.28s ease, filter 0.28s ease, transform 0.28s ease;
+}
+
+.reel-cell--blur .symbol-img {
+  filter: blur(2.2px) brightness(1.08);
+  transform: scaleY(1.12);
+}
+
+.reel-cell--dimmed {
+  opacity: 0.34;
+  filter: saturate(0.45) brightness(0.75);
+}
+
+.reel-cell--winner {
+  z-index: 3;
+}
+
+.reel-cell--winner .symbol-img {
+  animation: winnerPulse 0.72s ease-in-out infinite alternate;
+  filter: drop-shadow(0 0 14px rgba(251, 191, 36, 0.95)) brightness(1.12);
+}
+
+@keyframes winnerPulse {
+  0% {
+    transform: scale(1.02);
+  }
+  100% {
+    transform: scale(1.14);
+  }
+}
+
+.winner-halo {
+  position: absolute;
+  inset: 7%;
+  border-radius: 16px;
+  border: 2px solid var(--halo-color, #fbbf24);
+  background: radial-gradient(
+    circle,
+    rgba(251, 191, 36, 0.28) 0%,
+    rgba(251, 191, 36, 0.04) 70%,
+    transparent 100%
+  );
+  box-shadow:
+    0 0 20px rgba(251, 191, 36, 0.55),
+    inset 0 0 14px rgba(254, 240, 138, 0.35);
+  animation: haloPulse 0.9s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes haloPulse {
+  from {
+    opacity: 0.72;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.02);
+  }
+}
+
+.legendary-spark {
+  position: absolute;
+  inset: 14%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(251, 191, 36, 0.16) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.symbol-img {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  user-select: none;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.65));
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+/* Linhas de pagamento luminosas */
+.paylines-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.payline-beam {
+  stroke-dasharray: 18 10;
+  animation: beamFlow 0.75s linear infinite;
+}
+
+@keyframes beamFlow {
+  from {
+    stroke-dashoffset: 28;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (max-width: 768px) {
+  .slot-cabinet {
+    padding: 8px;
+    border-radius: 20px;
+  }
+  .cabinet-gem {
+    width: 12px;
+    height: 12px;
+  }
+  .reel-cell {
+    padding: 7%;
+  }
 }

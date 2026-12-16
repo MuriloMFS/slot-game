@@ -1,0 +1,237 @@
+/* src/components/PaytableModal.css */
+
+.casino-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(2, 10, 7, 0.82);
+  backdrop-filter: blur(6px);
+}
+
+.paytable-modal {
+  width: 100%;
+  max-width: 880px;
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  border-radius: 22px;
+  border: 2px solid rgba(250, 204, 21, 0.55);
+  background: linear-gradient(180deg, #0b2418 0%, #05120c 100%);
+  box-shadow:
+    0 24px 70px rgba(0, 0, 0, 0.85),
+    0 0 40px rgba(250, 204, 21, 0.14);
+  overflow: hidden;
+  color: #f4f4f5;
+}
+
+.paytable-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 24px;
+  border-bottom: 1px solid rgba(250, 204, 21, 0.22);
+  background: rgba(0, 0, 0, 0.28);
+}
+
+.paytable-kicker {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: #34d399;
+}
+
+.paytable-title {
+  margin: 2px 0 0;
+  font-family: "Cinzel", serif;
+  font-size: 1.45rem;
+  color: #fef08a;
+}
+
+.modal-close-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  border: 1px solid rgba(250, 204, 21, 0.35);
+  background: rgba(255, 255, 255, 0.05);
+  color: #fef08a;
+  font-size: 1.35rem;
+  cursor: pointer;
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+
+.modal-close-btn:hover {
+  background: rgba(250, 204, 21, 0.18);
+  transform: scale(1.06);
+}
+
+.paytable-body {
+  padding: 18px 24px 24px;
+  overflow-y: auto;
+}
+
+.paytable-note {
+  margin: 0 0 16px;
+  font-size: 0.88rem;
+  color: #a7f3d0;
+}
+
+.paytable-note strong {
+  color: #fde047;
+}
+
+.paytable-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+  gap: 12px;
+}
+
+.paytable-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(4, 18, 12, 0.75);
+}
+
+.paytable-card--legendary {
+  border-color: rgba(250, 204, 21, 0.55);
+  background: linear-gradient(135deg, rgba(234, 179, 8, 0.15), rgba(4, 18, 12, 0.85));
+}
+
+.paytable-card--epic {
+  border-color: rgba(34, 211, 238, 0.35);
+}
+
+.paytable-card--rare {
+  border-color: rgba(52, 211, 153, 0.28);
+}
+
+.paytable-symbol-wrap {
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.07), rgba(0, 0, 0, 0.35));
+  padding: 6px;
+}
+
+.paytable-symbol-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.6));
+}
+
+.paytable-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.paytable-tier {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #fbbf24;
+}
+
+.paytable-name {
+  margin: 1px 0 6px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #f4f4f5;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.paytable-rows {
+  display: flex;
+  gap: 8px;
+}
+
+.paytable-row {
+  display: flex;
+  flex-direction: column;
+  padding: 3px 6px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  font-variant-numeric: tabular-nums;
+}
+
+.pay-count {
+  font-size: 0.65rem;
+  color: #9ca3af;
+}
+
+.pay-val {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #fde047;
+}
+
+.paylines-section {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(250, 204, 21, 0.18);
+}
+
+.paylines-section h3 {
+  margin: 0 0 12px;
+  font-family: "Cinzel", serif;
+  font-size: 1rem;
+  color: #fef08a;
+}
+
+.paylines-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+}
+
+.mini-line-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 8px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.mini-line-num {
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: #a7f3d0;
+}
+
+.mini-matrix {
+  display: grid;
+  grid-template-columns: repeat(5, 10px);
+  gap: 3px;
+}
+
+.mini-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.mini-dot--on {
+  background: #facc15;
+  box-shadow: 0 0 6px rgba(250, 204, 21, 0.85);
+}

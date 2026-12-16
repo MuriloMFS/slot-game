@@ -1,74 +1,376 @@
-/* BetArea.css */
+/* src/bet-group/betArea.css */
 
-.bet-area-vertical {
+.casino-console {
+  width: 100%;
+  max-width: 900px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 22px;
+  border-radius: 22px;
+  border: 2px solid rgba(250, 204, 21, 0.48);
+  background: linear-gradient(
+    180deg,
+    rgba(13, 39, 27, 0.94) 0%,
+    rgba(5, 19, 13, 0.96) 100%
+  );
+  box-shadow:
+    0 18px 46px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(254, 240, 138, 0.35),
+    inset 0 -2px 10px rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(8px);
+}
+
+.console-meters {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.led-meter {
+  flex: 1;
+  min-width: 108px;
   display: flex;
   flex-direction: column;
+  padding: 8px 14px;
+  border-radius: 13px;
+  border: 1px solid rgba(250, 204, 21, 0.25);
+  background: rgba(2, 10, 7, 0.85);
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.8);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.led-meter--win {
+  border-color: rgba(52, 211, 153, 0.65);
+  box-shadow:
+    inset 0 2px 8px rgba(0, 0, 0, 0.8),
+    0 0 16px rgba(52, 211, 153, 0.28);
+}
+
+.led-label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: rgba(167, 243, 208, 0.72);
+  text-transform: uppercase;
+}
+
+.led-value-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.led-value {
+  font-size: 1.28rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+}
+
+.led-value--gold {
+  color: #fde047;
+  text-shadow: 0 0 12px rgba(250, 204, 21, 0.35);
+}
+
+.led-value--win {
+  color: #34d399;
+  text-shadow: 0 0 12px rgba(52, 211, 153, 0.35);
+}
+
+.refill-btn {
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid #facc15;
+  background: linear-gradient(180deg, #facc15, #ca8a04);
+  color: #1c1003;
+  font-weight: 800;
+  font-size: 0.7rem;
+  cursor: pointer;
+}
+
+.console-center {
+  display: flex;
   align-items: center;
   gap: 16px;
 }
 
-/* Input de aposta (lateral) */
-.bet-input-side {
-  width: 80px;
-  padding: 10px;
-  border: 2px solid #444;
-  border-radius: 4px;
-  background-color: rgba(0, 0, 0, 0.6);
-  color: #fff;
-  font-size: 1.2rem;
-  text-align: center;
-  transition: border 0.2s;
+.bet-stepper {
+  display: flex;
+  flex-direction: column;
+  padding: 7px 12px;
+  border-radius: 13px;
+  border: 1px solid rgba(250, 204, 21, 0.25);
+  background: rgba(2, 10, 7, 0.85);
 }
 
-.bet-input-side:focus {
-  outline: none;
-  border-color: #ffd700;
+.bet-stepper-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
 }
 
-/* Botões laterais (spin e autoplay), circulares */
-.side-button {
-  width: 64px;
-  height: 64px;
-  border: none;
-  border-radius: 50%;
-  background-color: #444;
-  color: #fff;
-  font-size: 1.6rem;
+.stepper-btn {
+  width: 28px;
+  height: 28px;
   display: flex;
   align-items: center;
   justify-content: center;
+  border-radius: 8px;
+  border: 1px solid rgba(250, 204, 21, 0.4);
+  background: rgba(250, 204, 21, 0.12);
+  color: #fef08a;
+  font-size: 1rem;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background 0.15s ease, transform 0.12s ease;
 }
 
-.side-button:hover {
-  background-color: #ffd700;
-  color: #000;
-  transform: scale(1.1);
+.stepper-btn:hover:not(:disabled) {
+  background: rgba(250, 204, 21, 0.28);
+  transform: scale(1.06);
 }
 
-.side-button:disabled {
-  background-color: #333;
-  color: #777;
+.stepper-btn:disabled {
+  opacity: 0.35;
   cursor: not-allowed;
 }
 
-/* Ícone de “spinner” durante o spin */
-.spinner-icon {
-  animation: spin 0.8s linear infinite;
+.bet-readout {
+  min-width: 44px;
+  text-align: center;
+  font-size: 1.15rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #fffbeb;
 }
 
-/* Definição de animação*/
-@keyframes spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+.max-bet-btn {
+  margin-left: 2px;
+  padding: 5px 9px;
+  border-radius: 8px;
+  border: 1px solid rgba(250, 204, 21, 0.5);
+  background: linear-gradient(180deg, rgba(250, 204, 21, 0.24), rgba(180, 83, 9, 0.32));
+  color: #fef08a;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.12s ease;
 }
 
-/* Botão AutoPlay específico */
-.autoplay-button {
-  font-size: 1.4rem;
+.max-bet-btn:hover:not(:disabled) {
+  background: linear-gradient(180deg, #facc15, #d97706);
+  color: #1c1003;
+}
+
+.max-bet-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Botão Hero SPIN dourado/esmeralda */
+.spin-medallion {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.16s ease, filter 0.2s ease;
+}
+
+.spin-medallion:hover:not(:disabled) {
+  transform: scale(1.06);
+  filter: brightness(1.08);
+}
+
+.spin-medallion:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.spin-medallion:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.spin-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    #fef08a,
+    #f59e0b,
+    #92400e,
+    #fde047,
+    #d97706,
+    #fef08a
+  );
+  box-shadow:
+    0 0 26px rgba(250, 204, 21, 0.52),
+    0 8px 20px rgba(0, 0, 0, 0.7);
+}
+
+.spin-medallion--spinning .spin-ring {
+  animation: rotateRing 1s linear infinite;
+}
+
+@keyframes rotateRing {
+  to { transform: rotate(360deg); }
+}
+
+.spin-core {
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  background: radial-gradient(circle at 35% 28%, #34d399 0%, #059669 48%, #064e3b 100%);
+  box-shadow:
+    inset 0 2px 6px rgba(255, 255, 255, 0.45),
+    inset 0 -4px 10px rgba(0, 0, 0, 0.65);
+  color: #fefce8;
+}
+
+.spin-glyph {
+  font-size: 1.7rem;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
+}
+
+.spin-glyph--play {
+  margin-left: 3px;
+}
+
+.spin-glyph--rotating {
+  animation: rotateRing 0.8s linear infinite;
+}
+
+.spin-caption {
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: #fef08a;
+}
+
+/* Direita: Turbo + Autoplay */
+.console-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.console-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(250, 204, 21, 0.32);
+  background: rgba(2, 10, 7, 0.82);
+  color: #e4e4e7;
+  font-family: "Outfit", sans-serif;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.console-pill-btn:hover:not(:disabled) {
+  border-color: rgba(250, 204, 21, 0.68);
+  color: #fef08a;
+}
+
+.console-pill-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.console-pill-btn--active {
+  border-color: #facc15;
+  background: linear-gradient(180deg, rgba(250, 204, 21, 0.25), rgba(180, 83, 9, 0.35));
+  color: #fef08a;
+  box-shadow: 0 0 16px rgba(250, 204, 21, 0.3);
+}
+
+.console-pill-btn--stop {
+  border-color: #f87171;
+  background: linear-gradient(180deg, rgba(239, 68, 68, 0.35), rgba(153, 27, 27, 0.55));
+  color: #fee2e2;
+  box-shadow: 0 0 16px rgba(239, 68, 68, 0.35);
+}
+
+.autoplay-wrap {
+  position: relative;
+}
+
+.autoplay-popover {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  right: 0;
+  width: 210px;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(250, 204, 21, 0.5);
+  background: linear-gradient(180deg, #0c2619, #05130c);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.85);
+  z-index: 40;
+}
+
+.autoplay-title {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #a7f3d0;
+  text-align: center;
+}
+
+.autoplay-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.autoplay-opt {
+  padding: 9px 0;
+  border-radius: 10px;
+  border: 1px solid rgba(250, 204, 21, 0.35);
+  background: rgba(250, 204, 21, 0.1);
+  color: #fef08a;
+  font-weight: 800;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.autoplay-opt:hover {
+  background: #facc15;
+  color: #1c1003;
+}
+
+@media (max-width: 820px) {
+  .casino-console {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    padding: 12px 14px;
+    gap: 12px;
+  }
+  .console-meters,
+  .console-actions {
+    width: 100%;
+    justify-content: center;
+  }
 }

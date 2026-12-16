@@ -1,254 +1,289 @@
 // src/Slot/SlotDisplay.jsx
-
-import React, { Component } from "react";
-import * as PIXI from "pixi.js";
-import symbolMap from "../assets/symbol-icon/symbolMap";
-import frameImage from "../assets/slot-background-frame.png";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import symbolMap, { symbolMeta } from "../assets/symbol-icon/symbolMap";
+import { casinoAudio } from "../audio/casinoAudio";
 import "./SlotDisplay.css";
 
-export default class SlotDisplay extends Component {
-  constructor(props) {
-    super(props);
-    this.pixiContainer = React.createRef();
-    this.app = null;
-    this.columns = [];
-    this.spritePool = [];
-    this.columnWidth = 0;
-    this.rowHeight = 0;
-    this.frameIds = [];
-    this.winFrameId = null;
-    this.bgSprite = null;
-    this.resizeTimeout = null;
-    this.textures = {};
+const LINE_COLORS = [
+  "#fbbf24",
+  "#34d399",
+  "#22d3ee",
+  "#f472b6",
+  "#fb923c",
+  "#a78bfa",
+];
+
+function buildSpinStrip(symbols, finalCol) {
+  const strip = [];
+  for (let i = 0; i < 12; i++) {
+    strip.push(symbols[Math.floor(Math.random() * symbols.length)]);
   }
-
-  componentDidMount() {
-    const container = this.pixiContainer.current;
-    const initWidth = container.clientWidth;
-    const initHeight = container.clientHeight;
-
-    this.app = new PIXI.Application({
-      width: initWidth,
-      height: initHeight,
-      transparent: true,
-      resolution: window.devicePixelRatio || 1,
-      autoDensity: true,
-    });
-
-    container.appendChild(this.app.view);
-    window.addEventListener("resize", this.handleWindowResize);
-
-    this.textures.frame = PIXI.Texture.from(frameImage);
-    Object.entries(symbolMap).forEach(([key, path]) => {
-      this.textures[key] = PIXI.Texture.from(path);
-    });
-
-    this.bgSprite = new PIXI.Sprite(this.textures.frame);
-    this.bgSprite.anchor.set(0, 0);
-    this.app.stage.addChild(this.bgSprite);
-    this.createSlotMachine();
-    this.onResize();
-  }
-
-  componentDidUpdate(prevProps) {
-    if (this.props.isSpinning && !prevProps.isSpinning) {
-      this.startSpinning();
-    } else if (!this.props.isSpinning && prevProps.isSpinning) {
-      this.updateSymbols();
-    }
-    if (
-      JSON.stringify(prevProps.winningSymbols) !==
-        JSON.stringify(this.props.winningSymbols) &&
-      Array.isArray(this.props.winningSymbols) &&
-      this.props.winningSymbols.length > 0
-    ) {
-      this.animateWinningSymbols(this.props.winningSymbols);
-    }
-    if (
-      Array.isArray(prevProps.winningSymbols) &&
-      prevProps.winningSymbols.length > 0 &&
-      Array.isArray(this.props.winningSymbols) &&
-      this.props.winningSymbols.length === 0
-    ) {
-      this.resetAllScalesToBase();
-      if (this.winFrameId) {
-        cancelAnimationFrame(this.winFrameId);
-        this.winFrameId = null;
-      }
-    }
-  }
-
-  componentWillUnmount() {
-    this.frameIds.forEach((id) => cancelAnimationFrame(id));
-    if (this.winFrameId) cancelAnimationFrame(this.winFrameId);
-    window.removeEventListener("resize", this.handleWindowResize);
-    if (this.app) {
-      this.app.stop();
-      this.pixiContainer.current.removeChild(this.app.view);
-    }
-  }
-
-  handleWindowResize = () => {
-    clearTimeout(this.resizeTimeout);
-    this.resizeTimeout = setTimeout(() => {
-      const container = this.pixiContainer.current;
-      if (!container || !this.app) return;
-      const newWidth = container.clientWidth;
-      const newHeight = container.clientHeight;
-      this.app.renderer.resize(newWidth, newHeight);
-      this.onResize();
-    }, 100);
-  };
-
-  onResize() {
-    if (!this.app) return;
-    const r = this.app.renderer.resolution;
-    const w = this.app.renderer.width / r;
-    const h = this.app.renderer.height / r;
-
-    this.bgSprite.width = w;
-    this.bgSprite.height = h;
-    this.bgSprite.position.set(0, 0);
-
-    const borderX = w * 0.10;
-    const borderY = h * 0.10;
-
-    this.columnWidth = (w - 2 * borderX) / 6;
-    this.rowHeight = (h - 2 * borderY) / 3.5;
-
-    this.columns.forEach((colContainer, colIdx) => {
-      colContainer.x = borderX + colIdx * this.columnWidth;
-      colContainer.y = borderY;
-      for (let rowIdx = 0; rowIdx < 3; rowIdx++) {
-        const sprite = this.spritePool[colIdx][rowIdx];
-        sprite.width = this.columnWidth * 0.4;
-        sprite.height = this.rowHeight * 0.4;
-        sprite.anchor.set(0.5, 0.5);
-        sprite.x = this.columnWidth / 2;
-        sprite.y = rowIdx * this.rowHeight + this.rowHeight / 2;
-        sprite.baseScale = { x: sprite.scale.x, y: sprite.scale.y };
-      }
-    });
-  }
-
-  createSlotMachine() {
-    this.columns = [];
-    this.spritePool = [];
-    for (let col = 0; col < 5; col++) {
-      const container = new PIXI.Container();
-      this.app.stage.addChild(container);
-      this.columns.push(container);
-      this.spritePool[col] = [];
-      for (let row = 0; row < 3; row++) {
-        const randomName =
-          this.props.symbols[
-            Math.floor(Math.random() * this.props.symbols.length)
-          ];
-        let sprite;
-        if (this.textures[randomName]) {
-          sprite = new PIXI.Sprite(this.textures[randomName]);
-        } else {
-          sprite = new PIXI.Text(randomName, {
-            fontFamily: "Arial",
-            fontSize: 88,
-            fill: 0xffffff,
-            align: "center",
-          });
-        }
-        sprite.anchor.set(0.5, 0.5);
-        container.addChild(sprite);
-        this.spritePool[col][row] = sprite;
-      }
-    }
-  }
-
-  startSpinning() {
-    const baseSpeedPxPerMs = 1.2 * this.props.animationSpeed;
-    this.frameIds.forEach((id) => cancelAnimationFrame(id));
-    this.frameIds = [];
-    this.columns.forEach((colContainer, colIdx) => {
-      let previousTime = performance.now();
-      const spinLoop = (currentTime) => {
-        if (!this.props.isSpinning) {
-          cancelAnimationFrame(this.frameIds[colIdx]);
-          return;
-        }
-        const delta = currentTime - previousTime;
-        previousTime = currentTime;
-        const moveBy = baseSpeedPxPerMs * delta;
-        this.spritePool[colIdx].forEach((sprite) => {
-          sprite.y += moveBy;
-          if (sprite.y > this.rowHeight * 3 + this.rowHeight / 2) {
-            sprite.y -= this.rowHeight * 3;
-          }
-        });
-        this.frameIds[colIdx] = requestAnimationFrame(spinLoop);
-      };
-      this.frameIds[colIdx] = requestAnimationFrame(spinLoop);
-    });
-  }
-
-  updateSymbols() {
-    const newResults = this.props.results;
-    if (
-      !newResults ||
-      newResults.length !== 3 ||
-      newResults.some((row) => row.length !== 5)
-    ) {
-      return;
-    }
-    this.columns.forEach((colContainer, colIdx) => {
-      for (let rowIdx = 0; rowIdx < 3; rowIdx++) {
-        const name = newResults[rowIdx][colIdx];
-        const sprite = this.spritePool[colIdx][rowIdx];
-        if (this.textures[name]) {
-          sprite.texture = this.textures[name];
-        } else {
-          sprite.texture = null;
-          sprite.text = name;
-        }
-      }
-    });
-    this.onResize();
-  }
-
-  animateWinningSymbols(winningSymbols) {
-    this.resetAllScalesToBase();
-    const pulseLoop = () => {
-      if (this.props.isSpinning) return;
-      const now = Date.now();
-      const pulseSpeed = 200;
-      this.columns.forEach((colContainer, colIdx) => {
-        this.spritePool[colIdx].forEach((sprite, rowIdx) => {
-          const isWinner = winningSymbols.some(
-            ([winRow, winCol]) => winRow === rowIdx && winCol === colIdx
-          );
-          if (isWinner) {
-            const factor = 1 + Math.sin(now / pulseSpeed) * 0.2;
-            sprite.scale.set(sprite.baseScale.x * factor, sprite.baseScale.y * factor);
-          } else {
-            sprite.scale.set(sprite.baseScale.x, sprite.baseScale.y);
-          }
-        });
-      });
-      this.winFrameId = requestAnimationFrame(pulseLoop);
-    };
-    this.winFrameId = requestAnimationFrame(pulseLoop);
-  }
-
-  resetAllScalesToBase() {
-    this.columns.forEach((colContainer, colIdx) => {
-      this.spritePool[colIdx].forEach((sprite) => {
-        sprite.scale.set(sprite.baseScale.x, sprite.baseScale.y);
-      });
-    });
-  }
-
-  render() {
-    return (
-      <div className="slotMachine">
-        <div ref={this.pixiContainer} className="pixi-container" />
-      </div>
-    );
-  }
+  return [...finalCol, ...strip];
 }
+
+const SlotDisplay = ({
+  symbols,
+  results,
+  spinId,
+  isSpinning,
+  winningSymbols = [],
+  winningLines = [],
+  animationSpeed = 1,
+  turbo = false,
+  onReelsSettled,
+}) => {
+  // Estado por coluna: "idle" | "spinning" | "landing"
+  const [reelStates, setReelStates] = useState([
+    "idle",
+    "idle",
+    "idle",
+    "idle",
+    "idle",
+  ]);
+  const [displayedGrid, setDisplayedGrid] = useState(results);
+  const timersRef = useRef([]);
+  const onSettledRef = useRef(onReelsSettled);
+  onSettledRef.current = onReelsSettled;
+
+  // Sincroniza grid inicial ou forçado sem giro
+  useEffect(() => {
+    if (!isSpinning) {
+      setDisplayedGrid(results);
+    }
+  }, [results, isSpinning]);
+
+  // Tiras aleatórias para o efeito visual de rotação
+  const spinStrips = useMemo(() => {
+    return Array.from({ length: 5 }, (_, col) => {
+      const colSyms = [
+        results?.[0]?.[col] || symbols[0],
+        results?.[1]?.[col] || symbols[1],
+        results?.[2]?.[col] || symbols[2],
+      ];
+      return buildSpinStrip(symbols, colSyms);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [spinId]);
+
+  useEffect(() => {
+    if (!isSpinning || spinId === 0) return;
+
+    timersRef.current.forEach(clearTimeout);
+    timersRef.current = [];
+
+    setReelStates(["spinning", "spinning", "spinning", "spinning", "spinning"]);
+
+    const speedFactor = Math.max(0.25, animationSpeed) * (turbo ? 2.1 : 1);
+    const baseStart = 440 / speedFactor;
+    const stagger = 175 / speedFactor;
+
+    for (let col = 0; col < 5; col++) {
+      const stopAt = Math.round(baseStart + col * stagger);
+      const tStop = setTimeout(() => {
+        setDisplayedGrid((prev) => {
+          const next = prev.map((row) => [...row]);
+          for (let r = 0; r < 3; r++) {
+            next[r][col] = results[r][col];
+          }
+          return next;
+        });
+        setReelStates((prev) => {
+          const next = [...prev];
+          next[col] = "landing";
+          return next;
+        });
+        casinoAudio.reelStop(col);
+
+        const tIdle = setTimeout(() => {
+          setReelStates((prev) => {
+            const next = [...prev];
+            if (next[col] === "landing") next[col] = "idle";
+            return next;
+          });
+        }, 260);
+        timersRef.current.push(tIdle);
+
+        if (col === 4) {
+          const tDone = setTimeout(() => {
+            if (onSettledRef.current) onSettledRef.current();
+          }, 190);
+          timersRef.current.push(tDone);
+        }
+      }, stopAt);
+
+      timersRef.current.push(tStop);
+    }
+
+    return () => {
+      timersRef.current.forEach(clearTimeout);
+      timersRef.current = [];
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [spinId]);
+
+  const winningSet = useMemo(() => {
+    const s = new Set();
+    winningSymbols.forEach(([r, c]) => s.add(`${r}-${c}`));
+    return s;
+  }, [winningSymbols]);
+
+  const hasWinners = !isSpinning && winningSet.size > 0;
+
+  return (
+    <div className={`slot-cabinet ${hasWinners ? "slot-cabinet--win" : ""}`}>
+      {/* Cantoneiras ornamentais com gemas */}
+      <span className="cabinet-gem cabinet-gem--tl" aria-hidden="true" />
+      <span className="cabinet-gem cabinet-gem--tr" aria-hidden="true" />
+      <span className="cabinet-gem cabinet-gem--bl" aria-hidden="true" />
+      <span className="cabinet-gem cabinet-gem--br" aria-hidden="true" />
+
+      <div className="slot-bezel">
+        <div className="slot-window">
+          {/* Sombras 3D de cilindro no topo e base */}
+          <div className="slot-drum-shadow slot-drum-shadow--top" aria-hidden="true" />
+          <div className="slot-drum-shadow slot-drum-shadow--bottom" aria-hidden="true" />
+
+          {/* 5 colunas (rolos) */}
+          <div className="reels-grid" role="grid" aria-label="Rolos do slot 5 por 3">
+            {[0, 1, 2, 3, 4].map((col) => {
+              const state = reelStates[col];
+              const isColSpinning = state === "spinning";
+              const isColLanding = state === "landing";
+
+              return (
+                <div
+                  key={col}
+                  className={`reel-column ${
+                    isColSpinning ? "reel-column--spinning" : ""
+                  } ${isColLanding ? "reel-column--landing" : ""}`}
+                >
+                  {isColSpinning ? (
+                    <div
+                      className="reel-strip-spinning"
+                      style={{
+                        animationDuration: `${Math.max(
+                          0.16,
+                          0.34 / (Math.max(0.4, animationSpeed) * (turbo ? 1.5 : 1))
+                        )}s`,
+                      }}
+                    >
+                      {spinStrips[col].map((sym, idx) => (
+                        <div key={idx} className="reel-cell reel-cell--blur">
+                          <img
+                            src={symbolMap[sym]}
+                            alt=""
+                            draggable={false}
+                            className="symbol-img"
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="reel-static">
+                      {[0, 1, 2].map((row) => {
+                        const sym = displayedGrid?.[row]?.[col] || symbols[0];
+                        const isWinner = hasWinners && winningSet.has(`${row}-${col}`);
+                        const isDimmed = hasWinners && !isWinner;
+                        const meta = symbolMeta[sym];
+
+                        return (
+                          <div
+                            key={`${row}-${col}`}
+                            className={`reel-cell ${
+                              isWinner ? "reel-cell--winner" : ""
+                            } ${isDimmed ? "reel-cell--dimmed" : ""}`}
+                            title={meta?.name || sym}
+                          >
+                            {isWinner && (
+                              <span
+                                className="winner-halo"
+                                style={{
+                                  "--halo-color": meta?.accent || "#fbbf24",
+                                }}
+                                aria-hidden="true"
+                              />
+                            )}
+                            <img
+                              src={symbolMap[sym]}
+                              alt={meta?.name || sym}
+                              draggable={false}
+                              className="symbol-img"
+                            />
+                            {meta?.tier === "legendary" && !isDimmed && (
+                              <span className="legendary-spark" aria-hidden="true" />
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Feixes luminosos SVG nas linhas vencedoras */}
+          {hasWinners && winningLines.length > 0 && (
+            <svg
+              className="paylines-overlay"
+              viewBox="0 0 500 300"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <defs>
+                <filter id="paylineGlow" x="-20%" y="-20%" width="140%" height="140%">
+                  <feGaussianBlur stdDeviation="4" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+              </defs>
+              {winningLines.map((line, i) => {
+                const color = LINE_COLORS[i % LINE_COLORS.length];
+                const points = line.positions
+                  .map(([r, c]) => `${c * 100 + 50},${r * 100 + 50}`)
+                  .join(" ");
+                return (
+                  <g key={`${line.lineIndex}-${i}`} filter="url(#paylineGlow)">
+                    <polyline
+                      points={points}
+                      fill="none"
+                      stroke={color}
+                      strokeWidth="7"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeOpacity="0.4"
+                    />
+                    <polyline
+                      points={points}
+                      fill="none"
+                      stroke="#fffbeb"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="payline-beam"
+                    />
+                    {line.positions.map(([r, c], idx) => (
+                      <circle
+                        key={idx}
+                        cx={c * 100 + 50}
+                        cy={r * 100 + 50}
+                        r="6"
+                        fill={color}
+                        stroke="#fffbeb"
+                        strokeWidth="2"
+                      />
+                    ))}
+                  </g>
+                );
+              })}
+            </svg>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default SlotDisplay;

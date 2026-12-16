@@ -1,7 +1,18 @@
 // src/Slot/hook/useSlotMachine.jsx
-
 import { useState, useRef } from "react";
 import SlotMachineClass from "../../math/SlotMachine";
+
+function buildInitialGrid(symbols) {
+  // Grade inicial variada e visualmente rica (sem repetir o mesmo símbolo 15x)
+  const layout = [
+    [0, 3, 1, 5, 2],
+    [4, 8, 0, 7, 6],
+    [10, 11, 12, 9, 13],
+  ];
+  return layout.map((row) =>
+    row.map((idx) => symbols[idx % symbols.length])
+  );
+}
 
 const useSlotMachine = (
   initialBalance,
@@ -14,14 +25,11 @@ const useSlotMachine = (
 ) => {
   const [balance, setBalance] = useState(initialBalance);
   const [lastWin, setLastWin] = useState(0);
-  const initialGrid = Array.from({ length: 3 }, () =>
-    Array.from({ length: 5 }, () => symbols[0])
-  );
-  const [results, setResults] = useState(initialGrid);
+  const [results, setResults] = useState(() => buildInitialGrid(symbols));
   const [isSpinning, setIsSpinning] = useState(false);
   const [history, setHistory] = useState([]);
-  const [autoSpinsLeft, setAutoSpinsLeft] = useState(0);
   const slotMachineRef = useRef(null);
+
   if (!slotMachineRef.current) {
     slotMachineRef.current = new SlotMachineClass(
       symbols,
@@ -31,9 +39,7 @@ const useSlotMachine = (
       scatterSymbol
     );
   }
-  const startAutoPlay = (numSpins) => {
-    setAutoSpinsLeft(numSpins);
-  };
+
   return {
     balance,
     setBalance,
@@ -46,8 +52,6 @@ const useSlotMachine = (
     history,
     setHistory,
     slotMachineRef,
-    autoSpinsLeft,
-    startAutoPlay,
   };
 };
 
